@@ -1,5 +1,5 @@
 #include "main.h"
- pros::Rotation rotation3(2);
+
 int toggle=0;
 bool toggle0=false;
 void setİntake(int power){
@@ -10,10 +10,7 @@ void setİntake2(int power){
     intake12.move(power);
 }
 void setİntake3(int power){
-if (toggle=0)
-{
-    
-}
+
 
     intake3.move(power);
 }

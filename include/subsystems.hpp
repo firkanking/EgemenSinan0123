@@ -10,6 +10,8 @@ extern Drive chassis;
 // inline pros::Motor intake(1);
 // inline pros::adi::DigitalIn limit_switch('A');
 
+
+
 inline pros::Motor l_lift(7);
 inline pros::Motor r_lift(-18);
 inline pros::Motor x_lift(6);
@@ -42,4 +44,16 @@ inline void lift_wait0() {
   }
 }
 
+inline pros::Motor garib(-15);
+inline void set_lifthm(int input) {
+  garib.move(input);
+  
+}
 
+inline ez::PID ah{1.2, 0.01, 0.05, 15, "uh"};
+
+inline void lift_waithm() {
+  while (ah.exit_condition(garib, true) == ez::RUNNING) {
+    pros::delay(ez::util::DELAY_TIME);
+  }
+}

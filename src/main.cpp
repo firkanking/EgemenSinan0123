@@ -1,7 +1,9 @@
 #include "main.h"
 #include "subsystems.hpp"
+ extern pros::Rotation rotation3(-5);
  pros::Rotation lift_sensor(-9);
  pros::Rotation lift_sensor0(1);
+ 
 // Chassis constructor
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
@@ -42,9 +44,11 @@ void initialize() {
   //  - ignore this if you aren't using a vertical tracker
   // chassis.odom_tracker_left_set(&vert_tracker);
 
+                chassis.opcontrol_drive_activebrake_set(0.2);   // Sets the active brake kP. We recommend ~2.  0 will disable.
+  
   // Configure your chassis controls
   chassis.opcontrol_curve_buttons_toggle(true);   // Enables modifying the controller curve with buttons on the joysticks
-  chassis.opcontrol_drive_activebrake_set(0.0);   // Sets the active brake kP. We recommend ~2.  0 will disable.
+
   chassis.opcontrol_curve_default_set(0.0, 0.0);  // Defaults for curve. If using tank, only the first parameter is used. (Comment this line out if you have an SD card!)
 
   // Set the drive to your own constants from autons.cpp!
@@ -57,11 +61,11 @@ void initialize() {
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
      //     {"Drive\n\nDrive forward and come back", },
-  {"Drive\n\nDrive forward and come back", baba},
+ // {"Drive\n\nDrive forward and come back", baba},
    // {"Drive\n\nDrive forward and come back", sagred},
     //{"Drive\n\nDrive forward and come back", sagred},
-     /*     {"Drive\n\nDrive forward and come back", solred},
-      {"Drive\n\nDrive forward and come back", turn_example},
+          {"Drive\n\nDrive forward and come back", solred},
+     /* {"Drive\n\nDrive forward and come back", turn_example},
       {"Turn\n\nTurn 3 times.", drive_example},
       {"Drive and Turn\n\nDrive forward, turn, come back", drive_and_turn},
       {"Drive and Turn\n\nSlow down during drive", wait_until_change_speed},
@@ -76,7 +80,11 @@ void initialize() {
       {"Boomerang Pure Pursuit\n\nGo to (0, 24, 45) on the way to (24, 24) then come back to (0, 0, 0)", odom_boomerang_injected_pure_pursuit_example},
       {"Measure Offsets\n\nThis will turn the robot a bunch of times and calculate your offsets for your tracking wheels.", measure_offsets},*/
   });
+rotation3.reset_position();
 
+garib.tare_position();
+  ah.exit_condition_set(80, 50, 300, 150, 500, 500);
+liftPID.exit_condition_set(80, 50, 300, 150, 500, 500);
   lift_sensor.reset_position();
   l_lift.tare_position();
   liftPID.exit_condition_set(80, 50, 300, 150, 500, 500);
@@ -88,6 +96,7 @@ kalkac.tare_position();
   ez::as::initialize();
   master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
 }
+
 void lift_task0() {
   pros::delay(2000);  // Set EZ-Template calibrate before this function starts running
   while (true) {
@@ -96,6 +105,7 @@ void lift_task0() {
     pros::delay(ez::util::DELAY_TIME);
   }
 }
+
 pros::Task Lift_Task0(lift_task0); 
 void lift_task() {
   pros::delay(2000);  // Set EZ-Template calibrate before this function starts running
@@ -106,6 +116,18 @@ void lift_task() {
   }
 }
 pros::Task Lift_Task(lift_task);  // Create the task, this will cause the function to start running
+
+
+void gorev() {
+  pros::delay(2000);  // Set EZ-Template calibrate before this function starts running
+  while (true) {
+    set_lifthm(ah.compute(rotation3.get_position()/100));
+
+    pros::delay(ez::util::DELAY_TIME);
+  }
+}
+
+pros::Task Lift_Task3(gorev); 
 /**
  * Runs while the robot is in the disabled state of Field Management System or
  * the VEX Competition Switch, following either autonomous or opcontrol. When
@@ -273,9 +295,12 @@ void ez_screen_task() {
     pros::delay(ez::util::DELAY_TIME);
   }
 }
+bool intake3_180_aktif = false;
 pros::Task ezScreenTask(ez_screen_task);
 bool her=false;
 int her0=0;
+int her1=0;
+
 /**
  * Gives you some extras to run in your opcontrol:
  * - run your autonomous routine in opcontrol by pressing DOWN and B
@@ -313,6 +338,8 @@ void ez_template_extras() {
       chassis.pid_tuner_disable();
   }
 }
+int togglesayar=0;
+bool sayici=false;
 bool x_takip_aktif = false;
 bool x_acik_mi = false; // X'in o an açık mı kapalı mı olduğunu aklında tutar
 /**
@@ -330,9 +357,21 @@ bool x_acik_mi = false; // X'in o an açık mı kapalı mı olduğunu aklında t
  */
 void opcontrol() {
   // This is preference to what you like to drive on
-  chassis.drive_brake_set(MOTOR_BRAKE_BRAKE);
 
+          
+    
   while (true) {
+    if(lift_sensor.get_position()/100>500){
+              chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+            }
+            else{   
+  chassis.drive_brake_set(MOTOR_BRAKE_BRAKE);
+            }
+     // chassis.opcontrol_tank();  // Tank control
+    // chassis.opcontrol_arcade_standard(ez::SPLIT);   // Standard split arcade
+    // chassis.opcontrol_arcade_standard(ez::SINGLE);  // Standard single arcade
+    // chassis.opcontrol_arcade_flipped(ez::SPLIT);    // Flipped split arcade
+    // chassis.opcontrol_arcade_flipped(ez::SINGLE);   // Flipped single arcade 
     // LIFT 0 KONTROLLERİ (RIGHT VE DOWN)
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)){
       liftPID0.target_set(350);
@@ -343,31 +382,21 @@ void opcontrol() {
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)){
       liftPID0.target_set(310);
     }
-    if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)){
-      her0++;
-      if (her0%2==1)
-      {
-        her=true;
-      }
-      else
-      {
-        her=false;
-      }
-      
-      
-      if (her)
-      {
-      setİntake3(127);
-      
-      }
-      else
-      {
-        setİntake3(0);
-        
-      }
-      
-      
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+togglesayar+=180;
+    ah.target_set(togglesayar);
     }
+    /*intake3.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+  rotation3.reset_position();
+  setİntake3(127);
+  intake3_180_aktif = true;
+}
+
+if (intake3_180_aktif && std::abs(rotation3.get_position()) >= 18000) {
+  setİntake3(0);
+  intake3_180_aktif = false;
+}*/
     ez_template_extras();
     chassis.opcontrol_tank();  // Tank control
 
@@ -388,28 +417,36 @@ void opcontrol() {
     // ==========================================
     // 1. L2 MAKRO BAŞLATICI (Sadece 300 dereceden yüksekse başlar ki yere çarpmasın)
     // ==========================================
-    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L2)) {
+    /*if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_L2)) {
         if (!l2_dizilim_aktif && lift_derece > 190) {
-            l2_dizilim_aktif = true;
-            l2_asama = 1;                 
+            l2_dizilim_aktif = false;
+            l2_asama = 0;                 
             eski_konum = lift_derece;             // Şu anki konumu kaydet
             liftPID.target_set(eski_konum - 200); // 300 derece aşağı inme komutu ver
         }
-    }
+    }*/
 
     // ==========================================
     // 2. MANUEL KONTROLLER (R1, R2, L1 ve Normal L2)
     // Sadece L2 makrosu ÇALIŞMIYORKEN aktif olurlar, böylece çakışma olmaz!
     // ==========================================
-    if (!l2_dizilim_aktif) {
+    if (1) {
         
         // --- INTAKE MANUEL KONTROL (L1 ve L2) ---
         if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
             setİntakeorta(-127);
         }
-        else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2) && lift_derece <= 200) {
+        else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
             // Eğer asansör 300'den alçaktaysa makro çalışamaz, bu yüzden L2 normal bas-çalıştır tuşu olur
-            setİntakeorta(127);
+            if(lift_sensor.get_position()/100>300){
+              liftPID.target_set(300);
+                          if(lift_sensor.get_position()/100<=300){
+              setİntakeorta(127);
+            }
+            }
+            else{
+              setİntakeorta(127);
+            }
         }
         else {
             setİntakeorta(0);
@@ -417,12 +454,12 @@ void opcontrol() {
 
         // --- ASANSÖR MANUEL KONTROL (R1 ve R2) ---
         if (master.get_digital(DIGITAL_R1)) {
-            double yeni_hedef = liftPID.target_get() + 10;
-            if (yeni_hedef > 1800) { yeni_hedef = 1800; } // Üst Limit
+            double yeni_hedef = liftPID.target_get() + 20;
+            if (yeni_hedef > 1850) { yeni_hedef = 1850; } // Üst Limit
             liftPID.target_set(yeni_hedef);
         }
         else if (master.get_digital(DIGITAL_R2)) {
-            double yeni_hedef = liftPID.target_get() - 5; 
+            double yeni_hedef = liftPID.target_get() - 20; 
             if (yeni_hedef < 0) { yeni_hedef = 0; } // Alt Limit
             liftPID.target_set(yeni_hedef);
         }
@@ -432,7 +469,7 @@ void opcontrol() {
     // 3. ARKA PLANDA ÇALIŞAN L2 GÖREV YÖNETİCİSİ
     // (Robotu dondurmaz, milisaniye takibi yapar)
     // ==========================================
-   if (l2_dizilim_aktif) {
+   /*if (l2_dizilim_aktif) {
         
         if (l2_asama == 1) {
             // AŞAMA 1: Asansörün hedefe inmesini bekle
@@ -461,7 +498,7 @@ void opcontrol() {
                 l2_asama = 0;
             }
         }
-    }
+    }*/
     // ==========================================
     // 3. BLOK: PİSTON VE LİFT TUŞLARI (Y, X, B, A)
     // ==========================================
@@ -487,9 +524,12 @@ void opcontrol() {
     // ==========================================
     if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_X)) {
         
-        x_acik_mi = !x_acik_mi; // Tuşa her basıldığında durumu tersine çevir (Açıksa kapat, kapalıysa aç)
+liftPID.target_set(250);
 
-        if (x_acik_mi == true) {
+
+        //x_acik_mi = !x_acik_mi; // Tuşa her basıldığında durumu tersine çevir (Açıksa kapat, kapalıysa aç)
+
+        /*if (x_acik_mi == true) {
             // 1. DURUM: X'e basıldı ve sistem AÇILDI (Yukarı Çıkış)
             liftPID.target_set(300);
             x_takip_aktif = true; // 220'yi geçince kalkacı kaldırması için takibi başlat
@@ -499,7 +539,7 @@ void opcontrol() {
             liftPID.target_set(0);
             liftPID0.target_set(0);
             x_takip_aktif = false; // Çıkış iptal olduğu için takibi de kapat ki yolda arıza çıkarmasın
-        }
+        }*/
     }
 
     // X TUŞUNUN SENSÖR TAKİBİ (Sadece yukarı çıkarken çalışır)
@@ -521,7 +561,7 @@ void opcontrol() {
     // ... (diğer tuşların olduğu gibi kalabilir)
 
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_B)){
-      liftPID.target_set(1500);
+      liftPID.target_set(1850);
     }
 
     if(master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)){

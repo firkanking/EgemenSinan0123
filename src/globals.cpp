@@ -1,7 +1,7 @@
 #include "main.h"
 
  pros::Motor intake0(2,pros::v5::MotorGears::blue);
- pros::Motor intake3(-15,pros::v5::MotorGears::blue);
+ pros::Motor intake3(1,pros::v5::MotorGears::blue);
   pros::Motor intakeorta(17,pros::v5::MotorGears::blue);
  pros::MotorGroup intake12({11,3},pros::v5::MotorGears::blue);
 
