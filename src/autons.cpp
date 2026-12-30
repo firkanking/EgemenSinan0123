@@ -17,10 +17,10 @@ pros::Rotation lift_sensor4(-9);
 
 void default_constants() {
   // P, I, D, and Start I
-  chassis.pid_drive_constants_set(12.0, 0.0, 20.0);         // Fwd/rev constants, used for odom and non odom motions
-  chassis.pid_heading_constants_set(8.0, 0.0, 14.0);        // Holds the robot straight while going forward without odom
-  chassis.pid_turn_constants_set(4.0, 0.0, 23.0, 16.0);    // Turn in place constants
-chassis.pid_swing_constants_set(8.0, 0.0, 75.0);          // Swing constants          // Swing constants
+  chassis.pid_drive_constants_set(12.0, 0.0, 20.0);          // Fwd/rev constants, used for odom and non odom motions
+  chassis.pid_heading_constants_set(8.0, 0.0, 14.0);         // Holds the robot straight while going forward without odom
+  chassis.pid_turn_constants_set(4.0, 0.0, 23.0, 16.0);      // Turn in place constants
+  chassis.pid_swing_constants_set(8.0, 0.0, 75.0);           // Swing constants          // Swing constants
   chassis.pid_odom_angular_constants_set(6.5, 0.0, 52.5);    // Angular control for odom motions
   chassis.pid_odom_boomerang_constants_set(5.8, 0.0, 32.5);  // Angular control for boomerang motions
 
@@ -36,7 +36,7 @@ chassis.pid_swing_constants_set(8.0, 0.0, 75.0);          // Swing constants    
 
   // Slew constants
   chassis.slew_turn_constants_set(3_deg, 70);
-  chassis.slew_drive_constants_set(3_in, 70);
+  chassis.slew_drive_constants_set(5_in, 60);
   chassis.slew_swing_constants_set(3_in, 80);
 
   // The amount that turns are prioritized over driving in odom motions
@@ -58,74 +58,11 @@ void lift_bekle(double hedef, double tolerans = 10.0, uint32_t max_ms = 350) {
     pros::delay(10);
   }
 }
-void sagred(){
-  ah.target_set(360);
-pros::delay(150);
-  chassis.pid_swing_set(ez::LEFT_SWING, 63_deg, -90);
-chassis.pid_wait();
-liftPID.target_set(250);
- chassis.pid_drive_set(-14_in, DRIVE_SPEED);
-     chassis.pid_wait();
-         setİntakeorta(127); 
-pros::delay(300);
-          chassis.pid_drive_set(11_in, DRIVE_SPEED);
-     chassis.pid_wait();
-              setİntakeorta(0);
-  chassis.pid_turn_set(-28_deg, TURN_SPEED);
-  chassis.pid_wait();     
-liftPID.target_set(500);
-    chassis.pid_drive_set(-28_in, 250);
-     chassis.pid_wait();
-       
-              liftPID.target_set(0);
-              pros::delay(100);
-               setİntakeorta(-127);
-              liftPID0.target_set(200);
-        
-              pros::delay(600);
-                     liftPID0.target_set(350);
-                               liftPID.target_set(600);
-               chassis.pid_turn_set(-159_deg, TURN_SPEED);
-  chassis.pid_wait();  
-  liftPID0.target_set(350);
-    chassis.pid_drive_set(-5.2_in, DRIVE_SPEED);
-     chassis.pid_wait();
- setİntakeorta(127);
- liftPID.target_set(0);
-  pros::delay(200);
-  liftPID.target_set(650);
-   pros::delay(300);
-   chassis.pid_drive_set(10_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     chassis.pid_turn_set(-120_deg, TURN_SPEED);
-  chassis.pid_wait();  
-  chassis.pid_drive_set(-25_in, DRIVE_SPEED);
-     chassis.pid_wait();
-liftPID.target_set(0);
-              pros::delay(200);
-               setİntakeorta(-127);
-              liftPID0.target_set(200);
-        
-              pros::delay(600);
-                     liftPID0.target_set(350);
-                      liftPID.target_set(1020);
-                     chassis.pid_turn_set(109_deg, TURN_SPEED);
-  chassis.pid_wait();  
-  pros::delay(300);
-   chassis.pid_drive_set(-5.5_in, DRIVE_SPEED);
-     chassis.pid_wait();
- setİntakeorta(127);
-  pros::delay(360);
-     liftPID.target_set(1240);
-       pros::delay(270);
-        chassis.pid_drive_set(9_in, DRIVE_SPEED);
-     chassis.pid_wait();
-          liftPID.target_set(0);
-         /* chassis.pid_swing_set(ez::RIGHT_SWING, 0_deg, -90);
-chassis.pid_wait();*/
-
-}
-void solred() {
+void Skills_Auto() {
+  // =========================================================================
+  // PHASE 1 (0s - 10s): Sol Toggle + Red Goal 2 (2-Stack)
+  // Birebir çalışan solred() başlangıcı kullanılır.
+  // =========================================================================
   liftPID.target_set(330);
   ah.target_set(360);
 
@@ -142,7 +79,7 @@ void solred() {
   chassis.pid_wait();
 
   liftPID.target_set(40);
-  lift_bekle(40, 10.0, 300); // Aşağı inip hedef 40'a yaklaşınca veya 300 ms sonunda geç
+  lift_bekle(40, 10.0, 300);
   setİntakeorta(127);
 
   liftPID.target_set(250);
@@ -167,7 +104,361 @@ void solred() {
   chassis.pid_wait();
 
   liftPID.target_set(100);
-  lift_bekle(100, 10.0, 250); // Aşağı inip hedef 100'e yaklaşınca veya 250 ms sonunda geç
+  lift_bekle(100, 10.0, 250);
+  setİntakeorta(127);
+
+  // =========================================================================
+  // PHASE 2 (10s - 24s): Köşe Pin + 2 Match Load -> Red Goal 2 (5-Stack)
+  // =========================================================================
+  chassis.pid_drive_set(10_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_turn_set(119_deg, 90);
+  chassis.pid_wait();
+
+  liftPID.target_set(0);
+  chassis.pid_drive_set(-23.5_in, 65);
+  chassis.pid_wait();
+
+  // Level 3 -> Red Goal 2
+  liftPID.target_set(800);
+  pros::delay(150);
+  chassis.pid_drive_set(21.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(166.0_deg, 90);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-6.0_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(480);
+  lift_bekle(480, 10.0, 300);
+  setİntakeorta(127);
+  pros::delay(150);
+  liftPID.target_set(820);
+  pros::delay(120);
+
+  // Match Load #1 -> Level 4 (Red Goal 2)
+  chassis.pid_drive_set(10_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  chassis.pid_turn_set(132_deg, TURN_SPEED);
+  chassis.pid_wait();
+
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-28_in, 65);
+  chassis.pid_wait();
+  pros::delay(250);
+
+  liftPID.target_set(1200);
+  chassis.pid_drive_set(22_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(166.0_deg, 90);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-8.5_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(880);
+  lift_bekle(880, 10.0, 350);
+  setİntakeorta(127);
+  pros::delay(150);
+  liftPID.target_set(1220);
+  pros::delay(120);
+
+  // Match Load #2 -> Level 5 (Red Goal 2)
+  chassis.pid_drive_set(10_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  chassis.pid_turn_set(132_deg, TURN_SPEED);
+  chassis.pid_wait();
+
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-28_in, 65);
+  chassis.pid_wait();
+  pros::delay(250);
+
+  liftPID.target_set(1620);
+  chassis.pid_drive_set(22_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(166.0_deg, 90);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-8.5_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(1300);
+  lift_bekle(1300, 10.0, 400);
+  setİntakeorta(127);
+  pros::delay(180);
+  liftPID.target_set(1620);
+  pros::delay(120);
+
+  // =========================================================================
+  // PHASE 3 (24s - 43s): Alt-Orta Goal Kulesi (Match Loader Döngüsü)
+  // =========================================================================
+  chassis.pid_drive_set(11_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+
+  // Döngü 1: Loader -> Alt-Orta Goal (Level 2)
+  chassis.pid_turn_set(132_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-28_in, 65);
+  chassis.pid_wait();
+  pros::delay(250);
+
+  liftPID.target_set(450);
+  chassis.pid_drive_set(18_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(15_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-22_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(100);
+  lift_bekle(100, 10.0, 300);
+  setİntakeorta(127);
+  pros::delay(150);
+  liftPID.target_set(400);
+  pros::delay(120);
+
+  // Döngü 2: Loader -> Alt-Orta Goal (Level 3)
+  chassis.pid_drive_set(18_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  chassis.pid_turn_set(165_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-22_in, 65);
+  chassis.pid_wait();
+  pros::delay(250);
+
+  liftPID.target_set(800);
+  chassis.pid_drive_set(18_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(15_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-22_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(480);
+  lift_bekle(480, 10.0, 300);
+  setİntakeorta(127);
+  pros::delay(150);
+  liftPID.target_set(820);
+  pros::delay(120);
+
+  // Döngü 3: Loader -> Alt-Orta Goal (Level 4)
+  chassis.pid_drive_set(18_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  chassis.pid_turn_set(165_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-22_in, 65);
+  chassis.pid_wait();
+  pros::delay(250);
+
+  liftPID.target_set(1200);
+  chassis.pid_drive_set(18_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(15_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-22_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(880);
+  lift_bekle(880, 10.0, 350);
+  setİntakeorta(127);
+  pros::delay(150);
+  liftPID.target_set(1220);
+  pros::delay(120);
+
+  // =========================================================================
+  // PHASE 4 (43s - 47s): Alt Duvar Toggle Çevirme (ah.target_set(720))
+  // =========================================================================
+  chassis.pid_drive_set(10_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(0);
+  liftPID.target_set(250);
+
+  chassis.pid_turn_set(-90_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(24_in, 85);
+  chassis.pid_wait();
+
+  ah.target_set(720);
+  uint32_t baslangic2 = pros::millis();
+  while ((rotation4.get_position() / 100.0) <= 700 && (pros::millis() - baslangic2) < 400) {
+    pros::delay(10);
+  }
+
+  // =========================================================================
+  // PHASE 5 (47s - 60s): Orta Sahadan Karşıya Geçiş + Uzun Goal (0) + Park
+  // =========================================================================
+  liftPID.target_set(0);
+  chassis.pid_drive_set(-56_in, DRIVE_SPEED);
+  chassis.pid_wait();
+
+  chassis.pid_turn_set(-45_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-24_in, 65);
+  chassis.pid_wait();
+
+  liftPID.target_set(650);
+  pros::delay(150);
+  chassis.pid_turn_set(-115_deg, 90);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-16_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(120);
+  lift_bekle(120, 10.0, 300);
+  setİntakeorta(127);
+  pros::delay(150);
+  liftPID.target_set(350);
+  pros::delay(120);
+
+  // Merkez Uzun Goal (0) için ikinci pin
+  chassis.pid_drive_set(14_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  chassis.pid_turn_set(-20_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-18_in, 65);
+  chassis.pid_wait();
+
+  liftPID.target_set(1850);
+  chassis.pid_drive_set(16_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(55_deg, 90);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-26_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(1550);
+  lift_bekle(1550, 10.0, 400);
+  setİntakeorta(127);
+  pros::delay(180);
+  liftPID.target_set(1850);
+  pros::delay(120);
+
+  // Merkez elmas içinde park
+  chassis.pid_drive_set(6_in, 80);
+  chassis.pid_wait();
+  setİntakeorta(0);
+  liftPID.target_set(250);
+}
+void sagred() {
+  ah.target_set(360);
+  pros::delay(150);
+  chassis.pid_swing_set(ez::LEFT_SWING, 63_deg, -90);
+  chassis.pid_wait();
+  liftPID.target_set(250);
+  chassis.pid_drive_set(-14_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(127);
+  pros::delay(300);
+  chassis.pid_drive_set(11_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(0);
+  chassis.pid_turn_set(-28_deg, TURN_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(500);
+  chassis.pid_drive_set(-28_in, 250);
+  chassis.pid_wait();
+
+  liftPID.target_set(0);
+  pros::delay(100);
+  setİntakeorta(-127);
+  liftPID0.target_set(200);
+
+  pros::delay(600);
+  liftPID0.target_set(350);
+  liftPID.target_set(600);
+  chassis.pid_turn_set(-159_deg, TURN_SPEED);
+  chassis.pid_wait();
+  liftPID0.target_set(350);
+  chassis.pid_drive_set(-5.2_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(127);
+  liftPID.target_set(0);
+  pros::delay(200);
+  liftPID.target_set(650);
+  pros::delay(300);
+  chassis.pid_drive_set(10_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(-120_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-25_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  pros::delay(200);
+  setİntakeorta(-127);
+  liftPID0.target_set(200);
+
+  pros::delay(600);
+  liftPID0.target_set(350);
+  liftPID.target_set(1020);
+  chassis.pid_turn_set(109_deg, TURN_SPEED);
+  chassis.pid_wait();
+  pros::delay(300);
+  chassis.pid_drive_set(-5.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(127);
+  pros::delay(360);
+  liftPID.target_set(1240);
+  pros::delay(270);
+  chassis.pid_drive_set(9_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  /* chassis.pid_swing_set(ez::RIGHT_SWING, 0_deg, -90);
+chassis.pid_wait();*/
+}
+void solred() {
+  liftPID.target_set(330);
+  ah.target_set(360);
+
+  uint32_t baslangic = pros::millis();
+  // Sensör 340'ı geçene kadar veya en fazla 400 ms bekler
+  while ((rotation4.get_position() / 100.0) <= 340 && (pros::millis() - baslangic) < 400) {
+    pros::delay(10);
+  }
+
+  chassis.pid_swing_set(ez::RIGHT_SWING, 63_deg, -90);
+  chassis.pid_wait();
+
+  chassis.pid_drive_set(-15.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
+
+  liftPID.target_set(40);
+  lift_bekle(40, 10.0, 300);  // Aşağı inip hedef 40'a yaklaşınca veya 300 ms sonunda geç
+  setİntakeorta(127);
+
+  liftPID.target_set(250);
+  pros::delay(150);
+  chassis.pid_drive_set(15_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(0);
+  liftPID.target_set(0);
+
+  chassis.pid_turn_set(31_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-31.5_in, 65);
+  chassis.pid_wait();
+
+  liftPID.target_set(450);
+  pros::delay(120);
+  chassis.pid_turn_set(166.0_deg, 90);
+  chassis.pid_wait();
+
+  chassis.pid_drive_set(-9.14_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(100);
+  lift_bekle(100, 10.0, 250);  // Aşağı inip hedef 100'e yaklaşınca veya 250 ms sonunda geç
   setİntakeorta(127);
 
   chassis.pid_drive_set(10_in, DRIVE_SPEED);
@@ -192,7 +483,7 @@ void solred() {
   chassis.pid_wait();
 
   liftPID.target_set(100);
-  lift_bekle(100, 10.0, 250); // Aşağı inip hedef 100'e yaklaşınca veya 250 ms sonunda geç
+  lift_bekle(100, 10.0, 250);  // Aşağı inip hedef 100'e yaklaşınca veya 250 ms sonunda geç
   setİntakeorta(127);
 
   chassis.pid_drive_set(9_in, DRIVE_SPEED);
@@ -205,295 +496,310 @@ void solred() {
 
   ah.target_set(720);
 }
-             /*liftPID.target_set(0);
-              pros::delay(200);
-               setİntakeorta(-127);
-              liftPID0.target_set(300);
-        
-              pros::delay(600);
-                     liftPID0.target_set(350);
-                      liftPID.target_set(1190);
-                     chassis.pid_turn_set(-112_deg, TURN_SPEED);
-  chassis.pid_wait();  
-  pros::delay(360);
-   chassis.pid_drive_set(-6.9_in, DRIVE_SPEED);
-     chassis.pid_wait();
-                liftPID.target_set(800);
-                 pros::delay(160);
- setİntakeorta(127);
-  pros::delay(240);
-     liftPID.target_set(1190);
-     liftPID0.target_set(700);
-       pros::delay(160);
-        chassis.pid_drive_set(9_in, DRIVE_SPEED);
-     chassis.pid_wait();
-          liftPID.target_set(0);
-
-*/          
- void baba(){
-           chassis.pid_drive_set(-5_in, DRIVE_SPEED,true);
-     chassis.pid_wait();
-    chassis.pid_drive_set(10_in, 250);
-     chassis.pid_wait();
-     chassis.pid_drive_set(-5_in, DRIVE_SPEED,true);
-     chassis.pid_wait();
-    chassis.pid_drive_set(10_in, 250);
-     chassis.pid_wait();
-     chassis.pid_swing_set(ez::LEFT_SWING, -63_deg, -90);
-chassis.pid_wait();
-liftPID0.target_set(350);
- chassis.pid_drive_set(-14_in, DRIVE_SPEED);
-     chassis.pid_wait();
-         setİntakeorta(127); 
-pros::delay(400);
-          chassis.pid_drive_set(11_in, DRIVE_SPEED);
-     chassis.pid_wait();
-              setİntakeorta(0);
-  chassis.pid_turn_set(-28_deg, TURN_SPEED);
-  chassis.pid_wait();     
-liftPID.target_set(600);
-liftPID0.target_set(365);
-    chassis.pid_drive_set(-27.5_in, 250);
-     chassis.pid_wait();
-       
-              liftPID.target_set(0);
-              pros::delay(100);
-               setİntakeorta(-127);
-              liftPID0.target_set(309);
-        
-              pros::delay(600);
-                     liftPID0.target_set(350);
-                               liftPID.target_set(800);
-               chassis.pid_turn_set(-159_deg, TURN_SPEED);
-  chassis.pid_wait();  
-  liftPID0.target_set(350);
-    chassis.pid_drive_set(-5.2_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     liftPID.target_set(600);
-     
- 
- liftPID.target_set(0);
-  pros::delay(200);
-setİntakeorta(127);
+/*liftPID.target_set(0);
  pros::delay(200);
-  liftPID.target_set(650);
-   pros::delay(300);
-   chassis.pid_drive_set(10_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     chassis.pid_turn_set(-120_deg, TURN_SPEED);
-  chassis.pid_wait();  
-  chassis.pid_drive_set(-24.8_in, DRIVE_SPEED);
-     chassis.pid_wait();
-liftPID.target_set(0);
-              pros::delay(200);
-               setİntakeorta(-127);
-              liftPID0.target_set(309);
-        
-              pros::delay(600);
-                     liftPID0.target_set(350);
-                      liftPID.target_set(1250);
-                     chassis.pid_turn_set(110_deg, TURN_SPEED);
-  chassis.pid_wait();  
-  pros::delay(360);
-   chassis.pid_drive_set(-5.5_in, DRIVE_SPEED);
-     chassis.pid_wait();
-                liftPID.target_set(800);
-                 pros::delay(210);
- setİntakeorta(127);
-  pros::delay(360);
-     liftPID.target_set(1240);
-       pros::delay(270);
-        chassis.pid_drive_set(9_in, DRIVE_SPEED);
-     chassis.pid_wait();
-          liftPID.target_set(0);
- 
-          
-          chassis.pid_swing_set(ez::RIGHT_SWING, -2_deg, -90);
+  setİntakeorta(-127);
+ liftPID0.target_set(300);
+
+ pros::delay(600);
+        liftPID0.target_set(350);
+         liftPID.target_set(1190);
+        chassis.pid_turn_set(-112_deg, TURN_SPEED);
+chassis.pid_wait();
+pros::delay(360);
+chassis.pid_drive_set(-6.9_in, DRIVE_SPEED);
+chassis.pid_wait();
+   liftPID.target_set(800);
+    pros::delay(160);
+setİntakeorta(127);
+pros::delay(240);
+liftPID.target_set(1190);
+liftPID0.target_set(700);
+pros::delay(160);
+chassis.pid_drive_set(9_in, DRIVE_SPEED);
 chassis.pid_wait();
 liftPID.target_set(0);
-    liftPID0.target_set(0);
-     chassis.pid_drive_set(11.3_in, DRIVE_SPEED);
-     chassis.pid_wait();
-      chassis.pid_turn_set(91_deg, TURN_SPEED);
-  chassis.pid_wait();
-  setİntakeorta(-127);  
-      chassis.pid_drive_set(19.5_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     //deliğe giriş yapıldı/////////////////////////
-     pros::delay(700);
-     chassis.pid_drive_set(-29_in, DRIVE_SPEED);
-    
-     chassis.pid_wait();
-      /*chassis.pid_drive_set(5_in, DRIVE_SPEED);
-    
-     chassis.pid_wait();
-      chassis.pid_drive_set(-19_in, DRIVE_SPEED);
-    
-     chassis.pid_wait();*/
-     
-       liftPID.target_set(300);
 
-     chassis.pid_wait();
-pros::delay(200);
-liftPID0.target_set(390);
+*/
+void baba() {
+  chassis.pid_drive_set(-5_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  chassis.pid_drive_set(10_in, 250);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-5_in, DRIVE_SPEED, true);
+  chassis.pid_wait();
+  chassis.pid_drive_set(10_in, 250);
+  chassis.pid_wait();
+  chassis.pid_swing_set(ez::LEFT_SWING, -63_deg, -90);
+  chassis.pid_wait();
+  liftPID0.target_set(350);
+  chassis.pid_drive_set(-14_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(127);
+  pros::delay(400);
+  chassis.pid_drive_set(11_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(0);
+  chassis.pid_turn_set(-28_deg, TURN_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(600);
+  liftPID0.target_set(365);
+  chassis.pid_drive_set(-27.5_in, 250);
+  chassis.pid_wait();
+
+  liftPID.target_set(0);
+  pros::delay(100);
+  setİntakeorta(-127);
+  liftPID0.target_set(309);
+
+  pros::delay(600);
+  liftPID0.target_set(350);
+  liftPID.target_set(800);
+  chassis.pid_turn_set(-159_deg, TURN_SPEED);
+  chassis.pid_wait();
+  liftPID0.target_set(350);
+  chassis.pid_drive_set(-5.2_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(600);
+
+  liftPID.target_set(0);
+  pros::delay(200);
+  setİntakeorta(127);
+  pros::delay(200);
+  liftPID.target_set(650);
+  pros::delay(300);
+  chassis.pid_drive_set(10_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(-120_deg, TURN_SPEED);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-24.8_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  pros::delay(200);
+  setİntakeorta(-127);
+  liftPID0.target_set(309);
+
+  pros::delay(600);
+  liftPID0.target_set(350);
+  liftPID.target_set(1250);
+  chassis.pid_turn_set(110_deg, TURN_SPEED);
+  chassis.pid_wait();
+  pros::delay(360);
+  chassis.pid_drive_set(-5.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(800);
+  pros::delay(210);
+  setİntakeorta(127);
+  pros::delay(360);
+  liftPID.target_set(1240);
+  pros::delay(270);
+  chassis.pid_drive_set(9_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+
+  chassis.pid_swing_set(ez::RIGHT_SWING, -2_deg, -90);
+  chassis.pid_wait();
+  liftPID.target_set(0);
+  liftPID0.target_set(0);
+  chassis.pid_drive_set(11.3_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(91_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_drive_set(19.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  // deliğe giriş yapıldı/////////////////////////
+  pros::delay(700);
+  chassis.pid_drive_set(-29_in, DRIVE_SPEED);
+
+  chassis.pid_wait();
+  /*chassis.pid_drive_set(5_in, DRIVE_SPEED);
+
+ chassis.pid_wait();
+  chassis.pid_drive_set(-19_in, DRIVE_SPEED);
+
+ chassis.pid_wait();*/
+
+  liftPID.target_set(300);
+
+  chassis.pid_wait();
+  pros::delay(200);
+  liftPID0.target_set(390);
   chassis.pid_turn_set(45_deg, TURN_SPEED);
   chassis.pid_wait();
   liftPID.target_set(1620);
   pros::delay(1300);
   chassis.pid_drive_set(-4.5_in, DRIVE_SPEED);
-     chassis.pid_wait();
-      liftPID.target_set(1400);
-      pros::delay(200);
-  setİntakeorta(127);  
- pros::delay(300);
- liftPID.target_set(1620);
- pros::delay(200);
-   chassis.pid_drive_set(4.5_in, DRIVE_SPEED);
-     chassis.pid_wait();
+  chassis.pid_wait();
+  liftPID.target_set(1400);
+  pros::delay(200);
+  setİntakeorta(127);
+  pros::delay(300);
+  liftPID.target_set(1620);
+  pros::delay(200);
+  chassis.pid_drive_set(4.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
   liftPID.target_set(0);
   chassis.pid_turn_set(91_deg, TURN_SPEED);
   chassis.pid_wait();
-   liftPID.target_set(0);
-      chassis.pid_drive_set(29_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     liftPID0.target_set(0);
-setİntakeorta(-127);
- pros::delay(500);
-chassis.pid_drive_set(-14.5_in, DRIVE_SPEED);
-     chassis.pid_wait();
-       chassis.pid_turn_set(2_deg, TURN_SPEED);
+  liftPID.target_set(0);
+  chassis.pid_drive_set(29_in, DRIVE_SPEED);
   chassis.pid_wait();
-   pros::delay(500);
+  liftPID0.target_set(0);
+  setİntakeorta(-127);
+  pros::delay(500);
+  chassis.pid_drive_set(-14.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(2_deg, TURN_SPEED);
+  chassis.pid_wait();
+  pros::delay(500);
   liftPID0.target_set(350);
   chassis.pid_drive_set(-25_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     setİntakeorta(127);
-     //tekli pin atışını yaptı///////////
-     pros::delay(400);
- chassis.pid_drive_set(24.2_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     liftPID0.target_set(0);
-     chassis.pid_turn_set(91_deg, TURN_SPEED);
   chassis.pid_wait();
-       setİntakeorta(-127);
+  setİntakeorta(127);
+  // tekli pin atışını yaptı///////////
+  pros::delay(400);
+  chassis.pid_drive_set(24.2_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID0.target_set(0);
+  chassis.pid_turn_set(91_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
   chassis.pid_drive_set(16_in, DRIVE_SPEED);
-     chassis.pid_wait();
-pros::delay(500);
-chassis.pid_drive_set(-14.5_in, DRIVE_SPEED);
-     chassis.pid_wait();
-       chassis.pid_turn_set(2_deg, TURN_SPEED);
   chassis.pid_wait();
-   pros::delay(500);
+  pros::delay(500);
+  chassis.pid_drive_set(-14.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(2_deg, TURN_SPEED);
+  chassis.pid_wait();
+  pros::delay(500);
   liftPID0.target_set(350);
   pros::delay(200);
   liftPID.target_set(650);
   chassis.pid_drive_set(-24_in, DRIVE_SPEED);
-     chassis.pid_wait();
-       liftPID.target_set(500);
-     setİntakeorta(127);
-     //2. pin atıldı
-       pros::delay(400);
- chassis.pid_drive_set(24.2_in, DRIVE_SPEED);
-     chassis.pid_wait();
-      liftPID.target_set(500);
-     liftPID0.target_set(0);
-     chassis.pid_turn_set(92_deg, TURN_SPEED);
   chassis.pid_wait();
-       setİntakeorta(-127);
+  liftPID.target_set(500);
+  setİntakeorta(127);
+  // 2. pin atıldı
+  pros::delay(400);
+  chassis.pid_drive_set(24.2_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(500);
+  liftPID0.target_set(0);
+  chassis.pid_turn_set(92_deg, TURN_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
   chassis.pid_drive_set(16_in, DRIVE_SPEED);
-     chassis.pid_wait();
-pros::delay(500);
-chassis.pid_drive_set(-14.5_in, DRIVE_SPEED);
-     chassis.pid_wait();
-       chassis.pid_turn_set(2_deg, TURN_SPEED);
   chassis.pid_wait();
-   pros::delay(500);
+  pros::delay(500);
+  chassis.pid_drive_set(-14.5_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  chassis.pid_turn_set(2_deg, TURN_SPEED);
+  chassis.pid_wait();
+  pros::delay(500);
   liftPID0.target_set(350);
   pros::delay(200);
   liftPID.target_set(1250);
   chassis.pid_drive_set(-24_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     pros::delay(400);
-       liftPID.target_set(1000);
-       pros::delay(400);
-     setİntakeorta(127);
-
-    }
-
- 
-
-void sagredeneme(){
-      setİntake(127);
-         setİntake2(127);
-         setİntakeorta(40);
-  chassis.pid_drive_set(23_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-  pros::delay(100);
-  clamp2.set_value(true);
-    chassis.pid_drive_set(8_in, DRIVE_SPEED);
-     chassis.pid_wait();
-  chassis.pid_turn_set(-85_deg, 100);
+  pros::delay(400);
+  liftPID.target_set(1000);
+  pros::delay(400);
+  setİntakeorta(127);
+}
+
+void sagredeneme() {
+  liftPID.target_set(330);
+  ah.target_set(360);
+
+  uint32_t baslangic = pros::millis();
+  // Sensör 340'ı geçene kadar veya en fazla 400 ms bekler
+  while ((rotation4.get_position() / 100.0) <= 340 && (pros::millis() - baslangic) < 400) {
+    pros::delay(10);
+  }
+
+  chassis.pid_swing_set(ez::RIGHT_SWING, 63_deg, -90);
   chassis.pid_wait();
 
-  //-57
-  clamp2.set_value(false);
-  chassis.pid_drive_set(14_in, DRIVE_SPEED,true);
-   setİntake(-50);
-     chassis.pid_wait();
-      setİntake(-127);//127
-//clamp2.set_value(true);
-pros::delay(500);
-//clamp2.set_value(false);
-      setİntake(127);
-  chassis.pid_drive_set(-13.5_in, DRIVE_SPEED);
-       chassis.pid_wait();
-  chassis.pid_turn_set(-136_deg, TURN_SPEED);
+  chassis.pid_drive_set(-15.5_in, DRIVE_SPEED);
   chassis.pid_wait();
-    /*chassis.pid_drive_set(14_in, DRIVE_SPEED);
-     chassis.pid_wait();*/
-      chassis.pid_drive_set(34_in, 70);
-     chassis.pid_wait();
-         clamp2.set_value(true);
-  chassis.pid_drive_set(8_in, DRIVE_SPEED);
-     chassis.pid_wait();
-       chassis.pid_turn_set(-184_deg, TURN_SPEED);
+
+  liftPID.target_set(40);
+  lift_bekle(40, 10.0, 300);  // Aşağı inip hedef 40'a yaklaşınca veya 300 ms sonunda geç
+  setİntakeorta(127);
+
+  liftPID.target_set(250);
+  pros::delay(150);
+  chassis.pid_drive_set(15_in, DRIVE_SPEED);
   chassis.pid_wait();
-    chassis.pid_drive_set(-18_in, 70,true);
-         setİntake2(-40);    
-     chassis.pid_wait();
-         setİntake2(-127);
-pros::delay(400);
-         setİntake2(127);
-         setİntakeorta(-127);
-  chassis.pid_drive_set(53_in, DRIVE_SPEED);
-     chassis.pid_wait();
-              setİntakeorta(127);
-     pros::delay(200);
-            chassis.pid_turn_set(-232_deg, TURN_SPEED);
+  setİntakeorta(-127);
+  liftPID.target_set(0);
+
+  chassis.pid_turn_set(31_deg, TURN_SPEED);
   chassis.pid_wait();
-  chassis.pid_drive_set(17_in, 70);
-     chassis.pid_wait();
-        pros::delay(100);
-          chassis.pid_turn_set(-230_deg, TURN_SPEED);
+  setİntakeorta(-127);
+  chassis.pid_drive_set(-31.5_in, DRIVE_SPEED,1);
   chassis.pid_wait();
-    chassis.pid_drive_set(-10_in, 70);
-     chassis.pid_wait();
-     clamp1.set_value(false);
-               chassis.pid_turn_set(-230_deg, TURN_SPEED);
+
+  liftPID.target_set(450);
+  pros::delay(120);
+  chassis.pid_turn_set(166.0_deg, TURN_SPEED,1);
   chassis.pid_wait();
-    /*chassis.pid_drive_set(-10_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     chassis.pid_turn_set(-232_deg, TURN_SPEED);
-  chassis.pid_wait();*/
-  chassis.pid_drive_set(-16.1_in, DRIVE_SPEED);
-     chassis.pid_wait();
-     
-              setİntake2(127);
-                       setİntake(127);
-                       clamp1.set_value(true);
+
+  chassis.pid_drive_set(-9.14_in, 80);
+  chassis.pid_wait();
+
+  liftPID.target_set(100);
+  lift_bekle(100, 10.0, 250);  // Aşağı inip hedef 100'e yaklaşınca veya 250 ms sonunda geç
+  setİntakeorta(127);
+
+  chassis.pid_drive_set(10_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  chassis.pid_turn_set(119_deg, 90);
+  chassis.pid_wait();
+
+  liftPID.target_set(0);
+  chassis.pid_drive_set(-23.5, DRIVE_SPEED,1);
+  chassis.pid_wait();
+
+  liftPID.target_set(600);
+  pros::delay(120);
+  chassis.pid_turn_set(254_deg, 90);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-9.34_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  liftPID.target_set(300);
+  lift_bekle(300, 10.0, 250);  // 600 Aşağı inip hedef 100'e yaklaşınca veya 250 ms sonunda geç
+  setİntakeorta(127);chassis.pid_wait();
+  chassis.pid_drive_set(29_in, DRIVE_SPEED); //match loader ın hizasına gitme
+  chassis.pid_wait();
+  setİntakeorta(-127);
+  liftPID.target_set(0);
+  chassis.pid_turn_set(177_deg, 90);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-22.5_in, DRIVE_SPEED); //matchloader a girme
+  chassis.pid_wait();
+  chassis.pid_drive_set(13.6_in, DRIVE_SPEED);
+  chassis.pid_wait();
+  
+  chassis.pid_turn_set(-92.5_deg, 90);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-28_in, 85);
+  liftPID.target_set(920);
+  chassis.pid_wait();
+  pros::delay(50);
+   liftPID.target_set(300);
+  lift_bekle(300, 10.0, 250);  // 300 Aşağı inip hedef 100'e yaklaşınca veya 250 ms sonunda geç
+   setİntakeorta(-127);
+  chassis.pid_drive_set(27_in, DRIVE_SPEED); //match loader ın hizasına gitme
+  chassis.pid_wait();
+  setİntakeorta(-127);
+    chassis.pid_turn_set(177_deg, 90);
+  chassis.pid_wait();
 }
 ///
-// Drive Example
+// Drive Example5, 
 ///
 void drive_example() {
   // The first parameter is target inches
@@ -503,7 +809,7 @@ void drive_example() {
 
   chassis.pid_drive_set(24_in, DRIVE_SPEED, true);
   chassis.pid_wait();
-pros::delay(300);
+  pros::delay(300);
 
   chassis.pid_drive_set(-12_in, DRIVE_SPEED);
   chassis.pid_wait();
@@ -773,7 +1079,7 @@ void measure_offsets() {
   if (chassis.odom_tracker_right != nullptr) chassis.odom_tracker_right->reset();
   if (chassis.odom_tracker_back != nullptr) chassis.odom_tracker_back->reset();
   if (chassis.odom_tracker_front != nullptr) chassis.odom_tracker_front->reset();
-  
+
   for (int i = 0; i < iterations; i++) {
     // Reset pid targets and get ready for running an auton
     chassis.pid_targets_reset();

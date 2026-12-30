@@ -1,6 +1,7 @@
 #pragma once
 
 void default_constants();
+void Skills_Auto();
 void sagred();
 void solred();
 void sagredeneme();
